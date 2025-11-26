@@ -141,49 +141,82 @@ export async function analyzeDirectory(rootPath: string): Promise<CodeGraph> {
 }
 
 export async function analyzeGithubRepo(owner: string, repo: string): Promise<CodeGraph> {
-  const octokit = new Octokit(); // Unauthenticated for public repos
+  // Use GitHub token if available (from environment variable)
+  const githubToken = process.env.GITHUB_TOKEN;
   
-  // 1. Get the tree recursively
-  const { data: treeData } = await octokit.git.getTree({
-    owner,
-    repo,
-    tree_sha: 'main', // Default to main, could be master
-    recursive: 'true'
+  const octokit = new Octokit({
+    auth: githubToken,
   });
-
-  // Filter for ts/js files
-  const codeFiles = treeData.tree.filter(item => 
-    item.type === 'blob' && 
-    item.path && 
-    /\.(ts|tsx|js|jsx)$/.test(item.path)
-  ).slice(0, 20); // Limit to 20 files for demo performance
-
-  const files: FileEntry[] = [];
-
-  // 2. Fetch content for each file
-  await Promise.all(codeFiles.map(async (file) => {
-    if (!file.path || !file.sha) return;
+  
+  try {
+    // 1. Get the default branch first
+    const { data: repoData } = await octokit.repos.get({
+      owner,
+      repo,
+    });
     
-    try {
-      const { data } = await octokit.git.getBlob({
-        owner,
-        repo,
-        file_sha: file.sha
-      });
+    const defaultBranch = repoData.default_branch || 'main';
+    
+    // 2. Get the tree recursively
+    const { data: treeData } = await octokit.git.getTree({
+      owner,
+      repo,
+      tree_sha: defaultBranch,
+      recursive: 'true'
+    });
 
-      // Decode base64 content
-      const content = Buffer.from(data.content, 'base64').toString('utf-8');
+    // Filter for ts/js files
+    const codeFiles = treeData.tree.filter(item => 
+      item.type === 'blob' && 
+      item.path && 
+      /\.(ts|tsx|js|jsx)$/.test(item.path) &&
+      !item.path.includes('node_modules') &&
+      !item.path.includes('.next')
+    ).slice(0, 20); // Limit to 20 files for demo performance
+
+    const files: FileEntry[] = [];
+
+    // 2. Fetch content for each file
+    await Promise.all(codeFiles.map(async (file) => {
+      if (!file.path || !file.sha) return;
       
-      // Use a virtual absolute path for consistency
-      // e.g. /src/components/Button.tsx
-      files.push({
-        path: path.resolve('/', file.path), 
-        content
-      });
-    } catch (e) {
-      console.error(`Failed to fetch ${file.path}`, e);
-    }
-  }));
+      try {
+        const { data } = await octokit.git.getBlob({
+          owner,
+          repo,
+          file_sha: file.sha
+        });
 
-  return analyzeFiles(files, '/');
+        // Decode base64 content
+        const content = Buffer.from(data.content, 'base64').toString('utf-8');
+        
+        // Use a virtual absolute path for consistency
+        // e.g. /src/components/Button.tsx
+        files.push({
+          path: path.resolve('/', file.path), 
+          content
+        });
+      } catch (e) {
+        console.error(`Failed to fetch ${file.path}`, e);
+      }
+    }));
+
+    return analyzeFiles(files, '/');
+  } catch (error: unknown) {
+    // Provide helpful error messages
+    if (error && typeof error === 'object' && 'status' in error) {
+      const httpError = error as { status: number; message?: string };
+      
+      if (httpError.status === 403) {
+        throw new Error(
+          'GitHub API rate limit exceeded. To analyze GitHub repositories, please set a GITHUB_TOKEN environment variable. ' +
+          'Get your token at: https://github.com/settings/tokens'
+        );
+      } else if (httpError.status === 404) {
+        throw new Error(`Repository not found: ${owner}/${repo}. Make sure it exists and is public.`);
+      }
+    }
+    
+    throw error;
+  }
 }
