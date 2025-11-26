@@ -22,6 +22,8 @@ import { CodeGraph, FileNode } from '@/lib/types';
 import { Loader2, RefreshCw, X, FileText, Activity, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import CustomNode from './CustomNode';
+import StatsPanel from './StatsPanel';
+import { ToastContainer } from './Toast';
 
 interface AiInsights {
   summary: string;
@@ -29,8 +31,14 @@ interface AiInsights {
   suggestions: string[];
 }
 
+interface Toast {
+  id: string;
+  message: string;
+  type: 'success' | 'error' | 'warning' | 'info';
+}
+
 const nodeWidth = 250;
-const nodeHeight = 80; // Increased for custom node
+const nodeHeight = 80;
 
 const getLayoutedElements = (nodes: Node[], edges: Edge[]) => {
   const dagreGraph = new dagre.graphlib.Graph();
@@ -72,8 +80,23 @@ export default function GraphViewer() {
   const [aiInsights, setAiInsights] = useState<AiInsights | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [repoUrl, setRepoUrl] = useState('');
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [stats, setStats] = useState({
+    totalFiles: 0,
+    totalDependencies: 0,
+    fileTypes: {} as Record<string, number>,
+  });
 
   const nodeTypes = { custom: CustomNode };
+
+  const addToast = useCallback((message: string, type: Toast['type']) => {
+    const id = Math.random().toString(36).substring(7);
+    setToasts((prev) => [...prev, { id, message, type }]);
+  }, []);
+
+  const removeToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -83,14 +106,31 @@ export default function GraphViewer() {
         : '/api/analyze';
       
       const res = await fetch(url);
+      
+      if (!res.ok) {
+        throw new Error(`Failed to fetch: ${res.statusText}`);
+      }
+      
       const data: CodeGraph = await res.json();
 
-      if (!data.nodes) throw new Error("Invalid data");
+      if (!data.nodes || !data.edges) throw new Error("Invalid data structure");
+
+      // Calculate stats
+      const fileTypes: Record<string, number> = {};
+      data.nodes.forEach((node) => {
+        fileTypes[node.type] = (fileTypes[node.type] || 0) + 1;
+      });
+
+      setStats({
+        totalFiles: data.nodes.length,
+        totalDependencies: data.edges.length,
+        fileTypes,
+      });
 
       // Transform to React Flow format
       const initialNodes: Node[] = data.nodes.map((node) => ({
         id: node.id,
-        type: 'custom', // Use custom node
+        type: 'custom',
         data: { ...node, label: node.name }, 
         position: { x: 0, y: 0 },
       }));
@@ -110,13 +150,19 @@ export default function GraphViewer() {
 
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
+      
+      addToast(
+        `Successfully analyzed ${data.nodes.length} files with ${data.edges.length} dependencies`,
+        'success'
+      );
     } catch (err) {
       console.error(err);
-      alert("Failed to analyze repo. Check console for details.");
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
+      addToast(`Analysis failed: ${errorMessage}`, 'error');
     } finally {
       setLoading(false);
     }
-  }, [setNodes, setEdges, repoUrl]);
+  }, [setNodes, setEdges, repoUrl, addToast]);
 
   useEffect(() => {
     fetchData();
@@ -153,26 +199,87 @@ export default function GraphViewer() {
   };
 
   return (
-    <div className="h-full w-full relative bg-black flex overflow-hidden">
+    <div className="h-full w-full relative bg-black flex flex-col overflow-hidden">
+      {/* Toast Notifications */}
+      <ToastContainer toasts={toasts} onRemove={removeToast} />
+      
+      {/* Loading Screen with Enhanced Animation */}
       <AnimatePresence>
         {loading && (
           <motion.div 
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md"
+            className="absolute inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl"
           >
-            <div className="flex flex-col items-center gap-4">
-              <div className="relative">
-                <div className="absolute inset-0 rounded-full blur-lg bg-blue-500/30 animate-pulse" />
-                <Loader2 className="h-10 w-10 animate-spin text-blue-500 relative z-10" />
+            <div className="flex flex-col items-center gap-6">
+              {/* Animated circles */}
+              <div className="relative w-24 h-24">
+                <motion.div
+                  className="absolute inset-0 rounded-full border-4 border-blue-500/30"
+                  animate={{
+                    scale: [1, 1.2, 1],
+                    opacity: [0.3, 0.6, 0.3],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
+                <motion.div
+                  className="absolute inset-0 rounded-full border-4 border-purple-500/30"
+                  animate={{
+                    scale: [1.2, 1, 1.2],
+                    opacity: [0.6, 0.3, 0.6],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 0.5,
+                  }}
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Loader2 className="h-12 w-12 animate-spin text-blue-500" />
+                </div>
               </div>
-              <span className="text-sm text-gray-400 font-medium tracking-wide animate-pulse">
-                Analyzing Codebase Structure...
-              </span>
+              
+              <div className="text-center space-y-2">
+                <motion.p
+                  className="text-lg font-bold text-white"
+                  animate={{ opacity: [0.5, 1, 0.5] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  Analyzing Codebase
+                </motion.p>
+                <motion.p
+                  className="text-sm text-gray-400 font-medium"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  Parsing files and building dependency graph...
+                </motion.p>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      
+      {/* Stats Panel */}
+      {!loading && (
+        <motion.div
+          initial={{ y: -100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+        >
+          <StatsPanel
+            totalFiles={stats.totalFiles}
+            totalDependencies={stats.totalDependencies}
+            fileTypes={stats.fileTypes}
+          />
+        </motion.div>
+      )}
       
       <div className="flex-1 h-full relative">
         <ReactFlow
@@ -204,13 +311,15 @@ export default function GraphViewer() {
               onChange={(e) => setRepoUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && fetchData()}
             />
-            <button 
+            <motion.button 
               onClick={fetchData}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-medium transition-all shadow-lg hover:shadow-blue-500/25 active:scale-95"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-lg text-xs font-medium transition-all shadow-lg hover:shadow-blue-500/25"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Analyze
-            </button>
+            </motion.button>
           </Panel>
         </ReactFlow>
       </div>
