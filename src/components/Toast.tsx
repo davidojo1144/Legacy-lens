@@ -54,7 +54,7 @@ export default function Toast({ message, type, onClose }: ToastProps) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, x: 300, scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-      className={`relative overflow-hidden rounded-xl border ${config.border} ${config.bg} backdrop-blur-xl p-4 shadow-2xl min-w-[320px] max-w-md`}
+      className={`relative overflow-hidden rounded-xl border ${config.border} ${config.bg} backdrop-blur-xl p-3 sm:p-4 shadow-2xl w-full sm:min-w-[320px] sm:max-w-md`}
     >
       {/* Animated gradient background */}
       <div className={`absolute inset-0 bg-gradient-to-r ${config.color} opacity-5`} />
@@ -67,20 +67,20 @@ export default function Toast({ message, type, onClose }: ToastProps) {
         transition={{ duration: 5, ease: 'linear' }}
       />
 
-      <div className="relative flex items-start gap-3">
-        <div className={`p-2 rounded-lg bg-gradient-to-br ${config.color} shadow-lg flex-shrink-0`}>
-          <Icon className="w-5 h-5 text-white" />
+      <div className="relative flex items-start gap-2 sm:gap-3">
+        <div className={`p-1.5 sm:p-2 rounded-lg bg-gradient-to-br ${config.color} shadow-lg flex-shrink-0`}>
+          <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-gray-200 font-medium leading-relaxed">
+          <p className="text-xs sm:text-sm text-gray-200 font-medium leading-relaxed">
             {message}
           </p>
         </div>
         <button
           onClick={onClose}
-          className="text-gray-400 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/5"
+          className="text-gray-400 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/5 flex-shrink-0"
         >
-          <XCircle className="w-4 h-4" />
+          <XCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </button>
       </div>
     </motion.div>
@@ -94,7 +94,7 @@ interface ToastContainerProps {
 
 export function ToastContainer({ toasts, onRemove }: ToastContainerProps) {
   return (
-    <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-3">
+    <div className="fixed top-2 sm:top-4 left-2 right-2 sm:left-auto sm:right-4 z-[9999] flex flex-col gap-2 sm:gap-3">
       {toasts.map((toast) => (
         <Toast
           key={toast.id}

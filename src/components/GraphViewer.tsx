@@ -296,17 +296,17 @@ export default function GraphViewer() {
           maxZoom={2}
         >
           <Background color="#222" gap={20} size={1} />
-          <Controls className="bg-neutral-900 border-white/10 rounded-lg shadow-xl fill-white" />
+          <Controls className="bg-neutral-900 border-white/10 rounded-lg shadow-xl fill-white hidden sm:flex" />
           <MiniMap 
             nodeColor="#3b82f6" 
             maskColor="rgba(0,0,0, 0.8)"
-            className="bg-neutral-900 border-white/10 rounded-lg shadow-xl"
+            className="bg-neutral-900 border-white/10 rounded-lg shadow-xl hidden lg:block"
           />
-          <Panel position="top-right" className="flex gap-3 p-2 bg-neutral-900/80 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl">
+          <Panel position="top-right" className="flex flex-col sm:flex-row gap-2 sm:gap-3 p-2 bg-neutral-900/80 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl">
             <input 
               type="text" 
               placeholder="github.com/owner/repo" 
-              className="bg-black/50 border border-white/10 text-white text-xs px-3 py-2 rounded-lg w-64 focus:outline-none focus:border-blue-500 transition-colors placeholder:text-gray-600"
+              className="bg-black/50 border border-white/10 text-white text-xs px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg w-full sm:w-48 md:w-64 focus:outline-none focus:border-blue-500 transition-colors placeholder:text-gray-600"
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && fetchData()}
@@ -315,10 +315,10 @@ export default function GraphViewer() {
               onClick={fetchData}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-lg text-xs font-medium transition-all shadow-lg hover:shadow-blue-500/25"
+              className="flex items-center justify-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-lg text-xs font-medium transition-all shadow-lg hover:shadow-blue-500/25"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Analyze
+              <span className="hidden sm:inline">Analyze</span>
             </motion.button>
           </Panel>
         </ReactFlow>
@@ -332,7 +332,7 @@ export default function GraphViewer() {
             animate={{ x: 0, opacity: 1, boxShadow: "-10px 0 30px rgba(0,0,0,0.5)" }}
             exit={{ x: 400, opacity: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="w-96 border-l border-white/10 bg-neutral-900/95 backdrop-blur-2xl p-6 absolute right-0 top-0 bottom-0 z-20 overflow-y-auto"
+            className="w-full sm:w-96 border-l border-white/10 bg-neutral-900/95 backdrop-blur-2xl p-4 sm:p-6 absolute right-0 top-0 bottom-0 z-20 overflow-y-auto"
           >
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">

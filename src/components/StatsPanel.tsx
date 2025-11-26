@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FileCode, GitBranch, AlertCircle, TrendingUp, Layers, Zap } from 'lucide-react';
+import { FileCode, GitBranch, AlertCircle, TrendingUp, Layers } from 'lucide-react';
 
 interface StatsPanelProps {
   totalFiles: number;
@@ -75,7 +75,7 @@ export default function StatsPanel({ totalFiles, totalDependencies, fileTypes, a
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 p-2 sm:p-4"
     >
       {stats.map((stat, index) => {
         const Icon = stat.icon;
@@ -84,7 +84,7 @@ export default function StatsPanel({ totalFiles, totalDependencies, fileTypes, a
             key={stat.label}
             variants={itemVariants}
             whileHover={{ scale: 1.05, y: -5 }}
-            className={`relative overflow-hidden rounded-xl border ${stat.borderColor} ${stat.bgColor} backdrop-blur-sm p-4 group cursor-pointer`}
+            className={`relative overflow-hidden rounded-lg sm:rounded-xl border ${stat.borderColor} ${stat.bgColor} backdrop-blur-sm p-3 sm:p-4 group cursor-pointer`}
           >
             {/* Animated background gradient */}
             <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500`} />
@@ -93,21 +93,21 @@ export default function StatsPanel({ totalFiles, totalDependencies, fileTypes, a
             <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500" />
             
             <div className="relative flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] sm:text-xs text-gray-500 font-medium uppercase tracking-wider mb-0.5 sm:mb-1 truncate">
                   {stat.label}
                 </p>
                 <motion.p
                   initial={{ scale: 0.5 }}
                   animate={{ scale: 1 }}
-                  transition={{ delay: index * 0.1, type: 'spring', stiffness: 200 }}
-                  className="text-2xl font-black text-white"
+                  transition={{ delay: index * 0.1, type: 'spring' as const, stiffness: 200 }}
+                  className="text-xl sm:text-2xl font-black text-white truncate"
                 >
                   {stat.value}
                 </motion.p>
               </div>
-              <div className={`p-3 rounded-lg bg-gradient-to-br ${stat.color} shadow-lg`}>
-                <Icon className="w-5 h-5 text-white" />
+              <div className={`p-2 sm:p-3 rounded-lg bg-gradient-to-br ${stat.color} shadow-lg flex-shrink-0 ml-2`}>
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </div>
             </div>
 

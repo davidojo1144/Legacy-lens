@@ -18,46 +18,46 @@ export default function Home() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        className="h-16 border-b border-white/10 bg-black/50 backdrop-blur-xl flex items-center justify-between px-6 z-10 relative"
+        className="h-14 sm:h-16 border-b border-white/10 bg-black/50 backdrop-blur-xl flex items-center justify-between px-3 sm:px-6 z-10 relative"
       >
         {/* Animated border gradient */}
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <motion.div 
             whileHover={{ rotate: 360, scale: 1.1 }}
             transition={{ duration: 0.6 }}
-            className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/25"
+            className="h-8 w-8 sm:h-10 sm:w-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/25"
           >
-            <GitBranch className="h-5 w-5 text-white" />
+            <GitBranch className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
           </motion.div>
           <div>
-            <h1 className="text-xl font-black tracking-tight">
+            <h1 className="text-base sm:text-xl font-black tracking-tight">
               Legacy<span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">Lens</span>
             </h1>
-            <p className="text-[10px] text-gray-500 font-medium">AI-Powered Code Analysis</p>
+            <p className="text-[8px] sm:text-[10px] text-gray-500 font-medium hidden sm:block">AI-Powered Code Analysis</p>
           </div>
           <motion.span 
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: 'spring' }}
-            className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 text-xs border border-blue-500/20 font-semibold"
+            className="px-1.5 py-0.5 sm:px-2 rounded-full bg-blue-500/10 text-blue-400 text-[10px] sm:text-xs border border-blue-500/20 font-semibold hidden xs:inline-block"
           >
-            v1.0 Beta
+            v1.0
           </motion.span>
         </div>
 
-        <div className="flex items-center gap-4 text-sm text-gray-400">
+        <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-400">
           <motion.div 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.4 }}
-            className="flex items-center gap-2"
+            className="hidden md:flex items-center gap-2"
           >
-            <Code2 className="h-4 w-4 text-emerald-400" />
+            <Code2 className="h-3 w-3 sm:h-4 sm:w-4 text-emerald-400" />
             <span className="font-medium">Analyzing Workspace</span>
           </motion.div>
-          <div className="h-4 w-px bg-white/10" />
+          <div className="h-3 w-px sm:h-4 bg-white/10 hidden md:block" />
           <motion.a
             href="https://github.com"
             target="_blank"
@@ -67,10 +67,10 @@ export default function Home() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.5 }}
-            className="flex items-center gap-2 text-white hover:text-blue-400 transition-colors px-3 py-1.5 rounded-lg hover:bg-white/5"
+            className="flex items-center gap-1.5 sm:gap-2 text-white hover:text-blue-400 transition-colors px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg hover:bg-white/5"
           >
-            <Github className="h-4 w-4" />
-            <span className="font-medium">GitHub</span>
+            <Github className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="font-medium hidden sm:inline">GitHub</span>
           </motion.a>
         </div>
       </motion.header>
